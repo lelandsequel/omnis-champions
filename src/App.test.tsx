@@ -43,7 +43,7 @@ describe('OMNIS Champions — enVision Grade 5 Verified Math & Bilingual Studio'
     render(<App />);
     expect(screen.getByText(/OMNIS CHAMPIONS/i)).toBeTruthy();
     expect(screen.getByText(/Topic 7: Add & Subtract Fractions/i)).toBeTruthy();
-    expect(screen.getByText(/Math Word Wall · Vocabulario/i)).toBeTruthy();
+    expect(screen.getAllByText(/Math Word Wall · Vocabulario/i).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('tab', { name: /Trailblazers/i }));
     expect(screen.getByText(/Trailblazers Mission/i)).toBeTruthy();

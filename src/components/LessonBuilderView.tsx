@@ -37,6 +37,7 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
   onShuffleSeed,
 }) => {
   const [showKey, setShowKey] = useState(false);
+  const [wordWallOpen, setWordWallOpen] = useState(false);
   const topic = getTopicById(topicId);
   const trackMeta = TRACKS[track];
   const themeMeta = THEMES[theme];
@@ -48,16 +49,27 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
 
   return (
     <div className="lesson-shell">
-      {/* Control Strip (Hidden on Print) */}
-      <section className="control-panel no-print" aria-label="Lesson configuration">
-        <div className="control-row-top">
-          <div className="field-group wide">
+      {/* Calm Editorial Hero (Hidden on Print) */}
+      <section className="hero-intro no-print">
+        <p className="eyebrow">enVision Mathematics · Grade 5 Common Core</p>
+        <h1 className="hero-title">
+          Every kid feels like a <em>champion.</em>
+        </h1>
+        <p className="hero-lede">
+          One shared classroom story across Grade 2–3 bridges, Grade 5 core, Grade 6–7 stretch, and bilingual ESL support—with exact math verified before you print.
+        </p>
+      </section>
+
+      {/* Quiet Vellum Studio Bar (Hidden on Print) */}
+      <section className="vellum-bar no-print" aria-label="Lesson studio controls">
+        <div className="bar-primary">
+          <div className="bar-field topic-field">
             <label htmlFor="topic-select" className="micro-label">
-              enVision Mathematics · Grade 5 Common Core Topic
+              Textbook Topic
             </label>
             <select
               id="topic-select"
-              className="select-input"
+              className="soft-select"
               value={topicId}
               onChange={(e) => onChangeTopic(Number(e.target.value))}
             >
@@ -69,13 +81,65 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
             </select>
           </div>
 
-          <div className="field-group">
-            <label htmlFor="theme-select" className="micro-label">
-              Shared Class Theme (Same for All Kids)
+          <div className="bar-field">
+            <span className="micro-label">Champion Track</span>
+            <div className="pill-row" role="tablist" aria-label="Champion tracks">
+              {(['trailblazer', 'explorer', 'pathfinder'] as TrackId[]).map((id) => {
+                const m = TRACKS[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={track === id}
+                    className={`soft-pill ${track === id ? 'active' : ''}`}
+                    onClick={() => onChangeTrack(id)}
+                  >
+                    <TrackIcon shape={m.badgeShape} size={13} />
+                    <span>{m.studentName}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <span className="quiet-note">{trackMeta.teacherBand} — never printed on student sheets</span>
+          </div>
+
+          <div className="bar-field">
+            <span className="micro-label">Language Support</span>
+            <div className="pill-row" role="group" aria-label="ESL support mode">
+              <button
+                type="button"
+                className={`soft-pill ${eslMode === 'off' ? 'active' : ''}`}
+                onClick={() => onChangeEsl('off')}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                className={`soft-pill ${eslMode === 'bilingual' ? 'active' : ''}`}
+                onClick={() => onChangeEsl('bilingual')}
+              >
+                Bilingual EN + ES
+              </button>
+              <button
+                type="button"
+                className={`soft-pill ${eslMode === 'visual_esl' ? 'active' : ''}`}
+                onClick={() => onChangeEsl('visual_esl')}
+              >
+                Simple Visual
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="bar-utility">
+          <div className="utility-left">
+            <label htmlFor="theme-select" className="inline-label">
+              Story Theme:
             </label>
             <select
               id="theme-select"
-              className="select-input"
+              className="inline-select"
               value={theme}
               onChange={(e) => onChangeTheme(e.target.value as ThemeId)}
             >
@@ -85,90 +149,31 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
                 </option>
               ))}
             </select>
-          </div>
-        </div>
 
-        <div className="control-row-split">
-          <div>
-            <span className="micro-label">Equal-Status Champion Track (Zero Stigma on Printouts)</span>
-            <div className="seg-group" role="tablist" aria-label="Champion tracks">
-              {(['trailblazer', 'explorer', 'pathfinder'] as TrackId[]).map((id) => {
-                const m = TRACKS[id];
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={track === id}
-                    className={`seg-btn ${track === id ? 'active' : ''}`}
-                    onClick={() => onChangeTrack(id)}
-                  >
-                    <TrackIcon shape={m.badgeShape} size={14} />
-                    <span>{m.studentName}</span>
-                    <em className="teacher-band-pill">{m.teacherBand}</em>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <span className="micro-label">ESL / Multilingual Overlay (Works on Any Track)</span>
-            <div className="seg-group" role="group" aria-label="ESL support mode">
-              <button
-                type="button"
-                className={`seg-btn ${eslMode === 'off' ? 'active' : ''}`}
-                onClick={() => onChangeEsl('off')}
-              >
-                Standard
-              </button>
-              <button
-                type="button"
-                className={`seg-btn ${eslMode === 'bilingual' ? 'active' : ''}`}
-                onClick={() => onChangeEsl('bilingual')}
-              >
-                Bilingual EN + ES
-              </button>
-              <button
-                type="button"
-                className={`seg-btn ${eslMode === 'visual_esl' ? 'active' : ''}`}
-                onClick={() => onChangeEsl('visual_esl')}
-              >
-                Visual ESL
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="action-bar">
-          <div className="verified-pill">
-            <span className="status-dot" />
-            <span>
-              OMNIS Verified Exact Math · {packet.problems.length}/{packet.problems.length} Checked ({packet.receipt.receiptId})
-            </span>
-          </div>
-          <div className="action-btns">
-            <button type="button" className="ghost-btn" onClick={onShuffleSeed}>
+            <button type="button" className="text-action" onClick={onShuffleSeed}>
               Fresh Numbers
             </button>
             <button
               type="button"
-              className={`ghost-btn ${showKey ? 'active-outline' : ''}`}
+              className={`text-action ${showKey ? 'is-on' : ''}`}
               onClick={() => setShowKey((prev) => !prev)}
             >
               {showKey ? 'Hide Teacher Key' : 'Show Teacher Key'}
             </button>
-            <button type="button" className="ghost-btn" onClick={() => handlePrint(true)}>
+          </div>
+
+          <div className="utility-right">
+            <button type="button" className="soft-btn" onClick={() => handlePrint(true)}>
               Print Key
             </button>
-            <button type="button" className="primary-btn" onClick={() => handlePrint(false)}>
+            <button type="button" className="pine-btn" onClick={() => handlePrint(false)}>
               Print Student Sheet
             </button>
           </div>
         </div>
       </section>
 
-      {/* Printable / Live Worksheet Surface */}
+      {/* Main Frosted-Vellum Worksheet Sheet */}
       <article className="worksheet-sheet" aria-label="Student lesson sheet">
         <header className="sheet-header">
           <div>
@@ -191,55 +196,76 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
             </div>
             <div className="no-print meta-right">
               <span className="ccss-tag">{topic.ccss}</span>
-              <span className="meta-sub">{trackMeta.teacherBand}</span>
+              <span className="verified-note">Exact math verified by OMNIS</span>
             </div>
           </div>
         </header>
 
-        {/* Bilingual / ESL Companion Strip */}
+        {/* Calm Collapsible Word Wall Strip (Expands on Click, Prints Automatically when ESL is ON) */}
         {eslMode !== 'off' && (
-          <section className="esl-companion" aria-label="Math vocabulary and talk frames">
-            <div className="esl-col">
-              <div className="micro-label">
-                {eslMode === 'bilingual' ? 'Math Word Wall · Vocabulario (EN / ES)' : 'Visual Math Word Wall'}
+          <section className="esl-drawer" aria-label="Math vocabulary and talk frames">
+            <div className="esl-drawer-bar no-print">
+              <div>
+                <strong className="drawer-title">
+                  {eslMode === 'bilingual'
+                    ? 'Math Word Wall · Vocabulario (EN / ES)'
+                    : 'Visual Math Word Wall & Talk Frames'}
+                </strong>
+                <span className="drawer-sub">
+                  {topic.vocab.length} math cognates · {topic.sentenceFrames.length} sentence frames (included on printout)
+                </span>
               </div>
-              <div className="vocab-grid">
-                {topic.vocab.map((v) => (
-                  <div key={v.en} className="vocab-card">
-                    <div className="vocab-head">
-                      <strong>{v.en}</strong>
-                      {eslMode === 'bilingual' && <span className="vocab-es">{v.es}</span>}
-                      {eslMode === 'bilingual' && v.cognate && <span className="cognate-tag">Cognate</span>}
+              <button
+                type="button"
+                className="text-action"
+                onClick={() => setWordWallOpen((o) => !o)}
+              >
+                {wordWallOpen ? 'Hide Word Wall' : 'Preview Word Wall'}
+              </button>
+            </div>
+
+            <div className={`esl-companion ${wordWallOpen ? 'is-open' : 'is-collapsed'}`}>
+              <div className="esl-col">
+                <div className="micro-label">
+                  {eslMode === 'bilingual' ? 'Math Word Wall · Vocabulario (EN / ES)' : 'Visual Math Word Wall'}
+                </div>
+                <div className="vocab-grid">
+                  {topic.vocab.map((v) => (
+                    <div key={v.en} className="vocab-card">
+                      <div className="vocab-head">
+                        <strong>{v.en}</strong>
+                        {eslMode === 'bilingual' && <span className="vocab-es">{v.es}</span>}
+                        {eslMode === 'bilingual' && v.cognate && <span className="cognate-tag">Cognate</span>}
+                      </div>
+                      <p>{v.kidDefEn}</p>
+                      {eslMode === 'bilingual' && <p className="es-copy">{v.kidDefEs}</p>}
+                      <div className="vocab-ex">{v.example}</div>
                     </div>
-                    <p>{v.kidDefEn}</p>
-                    {eslMode === 'bilingual' && <p className="es-copy">{v.kidDefEs}</p>}
-                    <div className="vocab-ex">{v.example}</div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="esl-frames">
+                <div className="micro-label">Champion Math Talk Frames</div>
+                {topic.sentenceFrames.map((f, i) => (
+                  <div key={i} className="frame-item">
+                    <p>{f.en}</p>
+                    {eslMode === 'bilingual' && <p className="es-copy">{f.es}</p>}
                   </div>
                 ))}
               </div>
             </div>
-
-            <div className="esl-frames">
-              <div className="micro-label">Champion Math Talk Frames</div>
-              {topic.sentenceFrames.map((f, i) => (
-                <div key={i} className="frame-item">
-                  <p>{f.en}</p>
-                  {eslMode === 'bilingual' && <p className="es-copy">{f.es}</p>}
-                </div>
-              ))}
-            </div>
           </section>
         )}
 
-        {/* Verified Problems */}
+        {/* Airy Verified Problems */}
         <section className="problems-grid" aria-label="Verified practice problems">
           {packet.problems.map((p, idx) => (
             <div key={p.id} className="problem-card">
               <div className="problem-top">
                 <span className="problem-num">
-                  {idx + 1}. {p.slot}
+                  0{idx + 1} · {p.slot}
                 </span>
-                <span className="proof-chip no-print">Verified · {p.proofHash.slice(0, 6)}</span>
               </div>
 
               <p className="problem-prompt">
@@ -251,7 +277,7 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
               <MathVisual visual={p.visual} />
 
               <div className="hint-strip">
-                <span className="hint-label">Champion Tip:</span> {p.hintEn}
+                <span className="hint-label">Tip:</span> {p.hintEn}
                 {eslMode === 'bilingual' && <span className="es-inline"> · {p.hintEs}</span>}
               </div>
 
@@ -263,7 +289,7 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
                 <div className="teacher-key-box">
                   <div className="key-head">
                     <strong>Verified Answer: {p.answerDisplay}</strong>
-                    <span className="key-proof">Solver Proof: {p.proofExpression}</span>
+                    <span className="key-proof">{p.proofExpression}</span>
                   </div>
                   <ol className="key-steps">
                     {p.steps.map((s, si) => (
@@ -271,7 +297,7 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
                     ))}
                   </ol>
                   <p className="key-misconception">
-                    <strong>Watch For:</strong> {p.misconception}
+                    <strong>Gentle redirect:</strong> {p.misconception}
                   </p>
                 </div>
               )}
@@ -279,16 +305,16 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
           ))}
         </section>
 
-        {/* Confidence Reflection Footer */}
+        {/* Quiet Reflection & Growth-Mindset Footer */}
         <footer className="champion-reflection">
           <div>
-            <span className="micro-label">Champion Reflection · Reflexión</span>
+            <span className="micro-label">Champion Reflection</span>
             <p className="reflection-q">
-              Circle one: &nbsp; [ Still Growing ] &nbsp;&nbsp; [ Getting Strong ] &nbsp;&nbsp; [ Ready to Teach a Friend ]
+              Circle one: &nbsp; Still Growing &nbsp;·&nbsp; Getting Strong &nbsp;·&nbsp; Ready to Teach a Friend
             </p>
           </div>
           <div className="praise-note no-print">
-            <span className="micro-label">Teacher Growth-Mindset Praise</span>
+            <span className="micro-label">Say This Out Loud</span>
             <p>“{topic.praise[track]}”</p>
           </div>
         </footer>
