@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import App from './App';
 import { ENVISION_TOPICS, type TrackId } from './engine/envisionCatalog';
+import { DFW_CAMPUS_LIST } from './engine/dfwCampuses';
+import { generateMiddlePacket, TEKS_MIDDLE_UNITS } from './engine/teksMiddleEngine';
 import {
   addFrac,
   checkStudentAnswer,
@@ -114,5 +116,42 @@ describe('OMNIS Champions — enVision Grade 5 Verified Math & Bilingual Studio'
     // Finish returns cleanly to Lesson Studio
     fireEvent.click(screen.getByRole('button', { name: /Finish Tour/i }));
     expect(screen.queryByTestId('guided-tour-card')).toBeNull();
+  });
+
+  it('verifies all 16 Texas TEKS Middle School units across all 3 DFW campuses & 3 tracks (576 verified problems)', () => {
+    const tracks: TrackId[] = ['trailblazer', 'explorer', 'pathfinder'];
+    let count = 0;
+    for (const campus of DFW_CAMPUS_LIST) {
+      for (const unit of TEKS_MIDDLE_UNITS) {
+        for (const track of tracks) {
+          const pkt = generateMiddlePacket(campus.id, unit.id, track, 1);
+          expect(pkt.receipt.allVerified).toBe(true);
+          expect(pkt.problems.length).toBe(4);
+          for (const p of pkt.problems) {
+            expect(p.verified).toBe(true);
+            expect(checkStudentAnswer(p, p.answerDisplay)).toBe(true);
+            count += 1;
+          }
+        }
+      }
+    }
+    expect(count).toBe(576);
+  });
+
+  it('switches across all 3 DFW Middle School POCs (Dallas ISD, Richardson ISD, Allen ISD) and Principal Overview', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /DFW Middle Schools/i }));
+    expect(screen.getByText(/Three real DFW schools/i)).toBeTruthy();
+    expect(screen.getAllByText(/W\.H\. Gaston Middle School/i).length).toBeGreaterThan(0);
+
+    // Switch to Apollo Junior High (Richardson ISD)
+    fireEvent.click(screen.getByRole('button', { name: /Apollo Junior High School/i }));
+    expect(screen.getByText(/Savvas Texas TEKS/i)).toBeTruthy();
+
+    // Switch to Curtis Middle School (Allen ISD) & inspect Principal Overview
+    fireEvent.click(screen.getByRole('button', { name: /Walter & Lois Curtis Middle School/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Principal Overview/i }));
+    expect(screen.getAllByText(/TEA A-Rated · Mathematics Distinction/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/84%/i).length).toBeGreaterThan(0);
   });
 });

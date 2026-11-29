@@ -10,14 +10,17 @@ import { LessonBuilderView } from './components/LessonBuilderView';
 import { StationPlanView } from './components/StationPlanView';
 import { StudentChampionView } from './components/StudentChampionView';
 import { OmnisControlView } from './components/OmnisControlView';
+import { DfwShowcaseView } from './components/DfwShowcaseView';
 import { GuidedTour, TOUR_STEPS } from './components/GuidedTour';
+import type { DfwCampusId } from './engine/dfwCampuses';
 
-type ViewId = 'builder' | 'stations' | 'student' | 'omnis';
+type ViewId = 'builder' | 'stations' | 'student' | 'omnis' | 'dfw';
 
 const TOUR_STORAGE_KEY = 'omnis_champions_tour_seen_v1';
 
 export const App: React.FC = () => {
   const [view, setView] = useState<ViewId>('builder');
+  const [dfwCampus, setDfwCampus] = useState<DfwCampusId>('gaston');
   const [topicId, setTopicId] = useState<number>(7);
   const [track, setTrack] = useState<TrackId>('explorer');
   const [eslMode, setEslMode] = useState<EslMode>('bilingual');
@@ -112,8 +115,18 @@ export const App: React.FC = () => {
   }, [tourStep, applyTourStepState]);
 
   useEffect(() => {
-    // Allow deep-linking directly into the guided tour via ?tour=1
-    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tour') === '1') {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const campusParam = params.get('campus');
+    if (campusParam === 'gaston' || campusParam === 'apollo' || campusParam === 'curtis') {
+      setDfwCampus(campusParam);
+      setView('dfw');
+      setShowWelcomeNudge(false);
+    } else if (campusParam === 'dfw') {
+      setView('dfw');
+      setShowWelcomeNudge(false);
+    }
+    if (params.get('tour') === '1') {
       startTour();
     }
   }, [startTour]);
@@ -168,6 +181,13 @@ export const App: React.FC = () => {
               onClick={() => setView('omnis')}
             >
               OMNIS Control
+            </button>
+            <button
+              type="button"
+              className={`editorial-link ${view === 'dfw' ? 'active' : ''}`}
+              onClick={() => setView('dfw')}
+            >
+              DFW Middle Schools
             </button>
             <button
               type="button"
@@ -229,6 +249,8 @@ export const App: React.FC = () => {
               packet={packet}
             />
           )}
+
+          {view === 'dfw' && <DfwShowcaseView initialCampus={dfwCampus} />}
         </main>
 
         <footer className="editorial-footer no-print">
