@@ -15,14 +15,16 @@ import { MathVisual, TrackIcon } from './MathVisual';
 
 interface DfwShowcaseViewProps {
   initialCampus?: DfwCampusId;
+  lockedCampus?: DfwCampusId;
 }
 
 type CampusTab = 'studio' | 'principal' | 'rotations';
 
 export const DfwShowcaseView: React.FC<DfwShowcaseViewProps> = ({
   initialCampus = 'gaston',
+  lockedCampus,
 }) => {
-  const [campusId, setCampusId] = useState<DfwCampusId>(initialCampus);
+  const [campusId, setCampusId] = useState<DfwCampusId>(lockedCampus ?? initialCampus);
   const campus = DFW_CAMPUSES[campusId];
 
   const [subTab, setSubTab] = useState<CampusTab>('studio');
@@ -35,8 +37,14 @@ export const DfwShowcaseView: React.FC<DfwShowcaseViewProps> = ({
   const [wordWallOpen, setWordWallOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    setCampusId(initialCampus);
-  }, [initialCampus]);
+    const target = lockedCampus ?? initialCampus;
+    const next = DFW_CAMPUSES[target];
+    setCampusId(target);
+    setGrade(next.defaultGrade);
+    setUnitId(getUnitsForGrade(next.defaultGrade)[0].id);
+    setTrack(next.defaultTrack);
+    setEslMode(next.defaultEsl);
+  }, [initialCampus, lockedCampus]);
 
   const selectCampus = (id: DfwCampusId) => {
     const next = DFW_CAMPUSES[id];
@@ -72,48 +80,64 @@ export const DfwShowcaseView: React.FC<DfwShowcaseViewProps> = ({
   return (
     <div className="dfw-shell">
       {/* Calm Hero */}
-      <section className="hero-intro no-print">
-        <p className="eyebrow">DFW Middle School Proof of Concept · Real Public TEA Profiles</p>
-        <h1 className="hero-title">
-          Three real DFW schools. One <em>verified</em> studio.
-        </h1>
-        <p className="hero-lede">
-          From East Dallas Title I to suburban Richardson to A-rated Allen ISD — calibrated from public TEA campus data with zero student PII, mapped directly to Texas STAAR Readiness TEKS (Grades 6–8 &amp; Algebra I).
-        </p>
-      </section>
+      {lockedCampus ? (
+        <section className="hero-intro no-print">
+          <p className="eyebrow">
+            {campus.district} · {campus.city} · Texas TEKS Verified Studio
+          </p>
+          <h1 className="hero-title">
+            {campus.schoolName} <em>Studio.</em>
+          </h1>
+          <p className="hero-lede">
+            Prepared specifically for the {campus.mascot} ({campus.curriculum}) — calibrated from public TEA data with zero student PII across Grades 6–8 &amp; Algebra I.
+          </p>
+        </section>
+      ) : (
+        <>
+          <section className="hero-intro no-print">
+            <p className="eyebrow">DFW Middle School Proof of Concept · Real Public TEA Profiles</p>
+            <h1 className="hero-title">
+              Three real DFW schools. One <em>verified</em> studio.
+            </h1>
+            <p className="hero-lede">
+              From East Dallas Title I to suburban Richardson to A-rated Allen ISD — calibrated from public TEA campus data with zero student PII, mapped directly to Texas STAAR Readiness TEKS (Grades 6–8 &amp; Algebra I).
+            </p>
+          </section>
 
-      {/* 3-Campus Selector Triptych */}
-      <section className="campus-triptych no-print" aria-label="DFW proof-of-concept schools">
-        {DFW_CAMPUS_LIST.map((c) => {
-          const active = c.id === campusId;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              className={`campus-card ${active ? 'active' : ''}`}
-              onClick={() => selectCampus(c.id)}
-              aria-pressed={active}
-            >
-              <span className="campus-tier">{c.tierLabel}</span>
-              <strong className="campus-name">{c.schoolName}</strong>
-              <span className="campus-dist">
-                {c.district} · {c.mascot} · {c.gradesServed}
-              </span>
-              <div className="campus-stats-row">
-                <span>
-                  <b>~{c.enrollment.toLocaleString()}</b> students
-                </span>
-                <span>
-                  <b>{c.emergentBilingualPct}%</b> EB/ESL
-                </span>
-                <span>
-                  <b>{c.staarMathProficiencyPct}%</b> STAAR Math
-                </span>
-              </div>
-            </button>
-          );
-        })}
-      </section>
+          {/* 3-Campus Selector Triptych */}
+          <section className="campus-triptych no-print" aria-label="DFW proof-of-concept schools">
+            {DFW_CAMPUS_LIST.map((c) => {
+              const active = c.id === campusId;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`campus-card ${active ? 'active' : ''}`}
+                  onClick={() => selectCampus(c.id)}
+                  aria-pressed={active}
+                >
+                  <span className="campus-tier">{c.tierLabel}</span>
+                  <strong className="campus-name">{c.schoolName}</strong>
+                  <span className="campus-dist">
+                    {c.district} · {c.mascot} · {c.gradesServed}
+                  </span>
+                  <div className="campus-stats-row">
+                    <span>
+                      <b>~{c.enrollment.toLocaleString()}</b> students
+                    </span>
+                    <span>
+                      <b>{c.emergentBilingualPct}%</b> EB/ESL
+                    </span>
+                    <span>
+                      <b>{c.staarMathProficiencyPct}%</b> STAAR Math
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </section>
+        </>
+      )}
 
       {/* Active Campus Sub-Nav */}
       <section className="campus-bar no-print">

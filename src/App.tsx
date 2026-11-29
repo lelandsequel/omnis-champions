@@ -11,16 +11,50 @@ import { StationPlanView } from './components/StationPlanView';
 import { StudentChampionView } from './components/StudentChampionView';
 import { OmnisControlView } from './components/OmnisControlView';
 import { DfwShowcaseView } from './components/DfwShowcaseView';
+import { HomeGateView } from './components/HomeGateView';
 import { GuidedTour, TOUR_STEPS } from './components/GuidedTour';
 import type { DfwCampusId } from './engine/dfwCampuses';
+import {
+  getSessionByScope,
+  resolvePasskey,
+  type AccessScopeId,
+  type AccessSession,
+} from './engine/accessGate';
 
 type ViewId = 'builder' | 'stations' | 'student' | 'omnis' | 'dfw';
 
 const TOUR_STORAGE_KEY = 'omnis_champions_tour_seen_v1';
+const SESSION_STORAGE_KEY = 'forseti_level_scope_v1';
+
+function loadInitialSession(): AccessSession | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const keyParam = params.get('key');
+  if (keyParam) {
+    const matched = resolvePasskey(keyParam);
+    if (matched) return matched;
+  }
+  try {
+    const saved = window.sessionStorage.getItem(SESSION_STORAGE_KEY) as AccessScopeId | null;
+    if (saved) return getSessionByScope(saved);
+  } catch {
+    // Ignore storage restrictions
+  }
+  return null;
+}
 
 export const App: React.FC = () => {
-  const [view, setView] = useState<ViewId>('builder');
-  const [dfwCampus, setDfwCampus] = useState<DfwCampusId>('gaston');
+  const [session, setSession] = useState<AccessSession | null>(() => loadInitialSession());
+  const [view, setView] = useState<ViewId>(() => {
+    const init = loadInitialSession();
+    if (init && !init.canSeeEnvision5 && init.canSeeDfw) return 'dfw';
+    return 'builder';
+  });
+  const [dfwCampus, setDfwCampus] = useState<DfwCampusId>(() => {
+    const init = loadInitialSession();
+    return init?.lockedCampus ?? init?.defaultCampus ?? 'gaston';
+  });
+
   const [topicId, setTopicId] = useState<number>(7);
   const [track, setTrack] = useState<TrackId>('explorer');
   const [eslMode, setEslMode] = useState<EslMode>('bilingual');
@@ -53,6 +87,37 @@ export const App: React.FC = () => {
       // Ignore storage restrictions
     }
     setShowWelcomeNudge(false);
+  }, []);
+
+  const handleUnlock = useCallback((nextSession: AccessSession) => {
+    setSession(nextSession);
+    try {
+      window.sessionStorage.setItem(SESSION_STORAGE_KEY, nextSession.scope);
+    } catch {
+      // Ignore storage restrictions
+    }
+    if (!nextSession.canSeeEnvision5 && nextSession.canSeeDfw) {
+      setView('dfw');
+      setDfwCampus(nextSession.lockedCampus ?? nextSession.defaultCampus ?? 'gaston');
+      setTourActive(false);
+    } else {
+      setView('builder');
+      if (nextSession.defaultCampus) {
+        setDfwCampus(nextSession.defaultCampus);
+      }
+    }
+  }, []);
+
+  const handleSignOut = useCallback(() => {
+    setSession(null);
+    setTourActive(false);
+    setShowKey(false);
+    setWordWallOpen(false);
+    try {
+      window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      // Ignore storage restrictions
+    }
   }, []);
 
   const applyTourStepState = useCallback((idx: number) => {
@@ -117,19 +182,10 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    const campusParam = params.get('campus');
-    if (campusParam === 'gaston' || campusParam === 'apollo' || campusParam === 'curtis') {
-      setDfwCampus(campusParam);
-      setView('dfw');
-      setShowWelcomeNudge(false);
-    } else if (campusParam === 'dfw') {
-      setView('dfw');
-      setShowWelcomeNudge(false);
-    }
-    if (params.get('tour') === '1') {
+    if (params.get('tour') === '1' && session?.canSeeEnvision5) {
       startTour();
     }
-  }, [startTour]);
+  }, [session, startTour]);
 
   const packet = useMemo(
     () => generateVerifiedPacket(topicId, track, theme, seed),
@@ -150,124 +206,163 @@ export const App: React.FC = () => {
         <header className="site-nav no-print">
           <div className="brand-lockup">
             <span className="wordmark">FORSETI LEVEL</span>
-            <span className="brand-note">OMNIS Champions · enVision Grade 5</span>
+            <span className="brand-note">
+              {session ? session.subtitle : 'Verified Classroom Studios'}
+            </span>
           </div>
 
-          <nav className="top-nav" aria-label="Primary navigation">
-            <button
-              type="button"
-              className={`editorial-link ${view === 'builder' ? 'active' : ''}`}
-              onClick={() => setView('builder')}
-            >
-              Lesson Studio
-            </button>
-            <button
-              type="button"
-              className={`editorial-link ${view === 'stations' ? 'active' : ''}`}
-              onClick={() => setView('stations')}
-            >
-              Small-Group Plan
-            </button>
-            <button
-              type="button"
-              className={`editorial-link ${view === 'student' ? 'active' : ''}`}
-              onClick={() => setView('student')}
-            >
-              Student Mode
-            </button>
-            <button
-              type="button"
-              className={`editorial-link ${view === 'omnis' ? 'active' : ''}`}
-              onClick={() => setView('omnis')}
-            >
-              OMNIS Control
-            </button>
-            <button
-              type="button"
-              className={`editorial-link ${view === 'dfw' ? 'active' : ''}`}
-              onClick={() => setView('dfw')}
-            >
-              DFW Middle Schools
-            </button>
-            <button
-              type="button"
-              className="tour-trigger-btn"
-              onClick={startTour}
-            >
-              Take a Tour
-            </button>
-          </nav>
+          {session ? (
+            <nav className="top-nav" aria-label="Primary navigation">
+              {session.canSeeEnvision5 && (
+                <>
+                  <button
+                    type="button"
+                    className={`editorial-link ${view === 'builder' ? 'active' : ''}`}
+                    onClick={() => setView('builder')}
+                  >
+                    Lesson Studio
+                  </button>
+                  <button
+                    type="button"
+                    className={`editorial-link ${view === 'stations' ? 'active' : ''}`}
+                    onClick={() => setView('stations')}
+                  >
+                    Small-Group Plan
+                  </button>
+                  <button
+                    type="button"
+                    className={`editorial-link ${view === 'student' ? 'active' : ''}`}
+                    onClick={() => setView('student')}
+                  >
+                    Student Mode
+                  </button>
+                  <button
+                    type="button"
+                    className={`editorial-link ${view === 'omnis' ? 'active' : ''}`}
+                    onClick={() => setView('omnis')}
+                  >
+                    OMNIS Control
+                  </button>
+                </>
+              )}
+
+              {session.canSeeDfw && session.canSeeEnvision5 && (
+                <button
+                  type="button"
+                  className={`editorial-link ${view === 'dfw' ? 'active' : ''}`}
+                  onClick={() => setView('dfw')}
+                >
+                  DFW Middle Schools
+                </button>
+              )}
+
+              {session.canSeeEnvision5 && (
+                <button
+                  type="button"
+                  className="tour-trigger-btn"
+                  onClick={startTour}
+                >
+                  Take a Tour
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="switch-studio-btn"
+                onClick={handleSignOut}
+              >
+                Home / Switch
+              </button>
+            </nav>
+          ) : (
+            <div className="home-nav-tag">Private Studio Access</div>
+          )}
         </header>
 
         <main className="main-stage">
-          {view === 'builder' && (
-            <LessonBuilderView
-              topicId={topicId}
-              track={track}
-              eslMode={eslMode}
-              theme={theme}
-              packet={packet}
-              showKey={showKey}
-              wordWallOpen={wordWallOpen}
-              onToggleKey={() => setShowKey((prev) => !prev)}
-              onSetShowKey={setShowKey}
-              onToggleWordWall={() => setWordWallOpen((prev) => !prev)}
-              onChangeTopic={setTopicId}
-              onChangeTrack={setTrack}
-              onChangeEsl={setEslMode}
-              onChangeTheme={setTheme}
-              onShuffleSeed={() => setSeed((s) => s + 1)}
-              onStartTour={startTour}
-            />
-          )}
+          {!session ? (
+            <HomeGateView onUnlock={handleUnlock} />
+          ) : (
+            <>
+              {session.canSeeEnvision5 && view === 'builder' && (
+                <LessonBuilderView
+                  topicId={topicId}
+                  track={track}
+                  eslMode={eslMode}
+                  theme={theme}
+                  packet={packet}
+                  showKey={showKey}
+                  wordWallOpen={wordWallOpen}
+                  onToggleKey={() => setShowKey((prev) => !prev)}
+                  onSetShowKey={setShowKey}
+                  onToggleWordWall={() => setWordWallOpen((prev) => !prev)}
+                  onChangeTopic={setTopicId}
+                  onChangeTrack={setTrack}
+                  onChangeEsl={setEslMode}
+                  onChangeTheme={setTheme}
+                  onShuffleSeed={() => setSeed((s) => s + 1)}
+                  onStartTour={startTour}
+                />
+              )}
 
-          {view === 'stations' && (
-            <StationPlanView
-              topicId={topicId}
-              roster={roster}
-              onChangeRoster={setRoster}
-            />
-          )}
+              {session.canSeeEnvision5 && view === 'stations' && (
+                <StationPlanView
+                  topicId={topicId}
+                  roster={roster}
+                  onChangeRoster={setRoster}
+                />
+              )}
 
-          {view === 'student' && (
-            <StudentChampionView
-              topicId={topicId}
-              track={track}
-              theme={theme}
-              packet={packet}
-              onChangeTrack={setTrack}
-              onShuffleSeed={() => setSeed((s) => s + 1)}
-            />
-          )}
+              {session.canSeeEnvision5 && view === 'student' && (
+                <StudentChampionView
+                  topicId={topicId}
+                  track={track}
+                  theme={theme}
+                  packet={packet}
+                  onChangeTrack={setTrack}
+                  onShuffleSeed={() => setSeed((s) => s + 1)}
+                />
+              )}
 
-          {view === 'omnis' && (
-            <OmnisControlView
-              topicId={topicId}
-              track={track}
-              eslMode={eslMode}
-              theme={theme}
-              packet={packet}
-            />
-          )}
+              {session.canSeeEnvision5 && view === 'omnis' && (
+                <OmnisControlView
+                  topicId={topicId}
+                  track={track}
+                  eslMode={eslMode}
+                  theme={theme}
+                  packet={packet}
+                />
+              )}
 
-          {view === 'dfw' && <DfwShowcaseView initialCampus={dfwCampus} />}
+              {session.canSeeDfw && view === 'dfw' && (
+                <DfwShowcaseView
+                  initialCampus={dfwCampus}
+                  lockedCampus={session.lockedCampus}
+                />
+              )}
+            </>
+          )}
         </main>
 
         <footer className="editorial-footer no-print">
-          <span>Prepared with care on OMNIS · All 16 enVision Mathematics Grade 5 topics verified deterministically.</span>
+          <span>
+            FORSETI LEVEL · Deterministic exact math verification · Zero student PII.
+          </span>
         </footer>
       </div>
 
-      <GuidedTour
-        active={tourActive}
-        stepIndex={tourStep}
-        showWelcomeNudge={showWelcomeNudge}
-        onStart={startTour}
-        onDismissNudge={markTourSeen}
-        onNext={nextTourStep}
-        onPrev={prevTourStep}
-        onClose={closeTour}
-      />
+      {session?.canSeeEnvision5 && (
+        <GuidedTour
+          active={tourActive}
+          stepIndex={tourStep}
+          showWelcomeNudge={showWelcomeNudge && view !== 'dfw'}
+          onStart={startTour}
+          onDismissNudge={markTourSeen}
+          onNext={nextTourStep}
+          onPrev={prevTourStep}
+          onClose={closeTour}
+        />
+      )}
     </div>
   );
 };
