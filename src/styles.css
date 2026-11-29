@@ -1141,6 +1141,156 @@ html, body {
   font: italic 0.82rem/1.3 var(--serif);
 }
 
+/* Ethereal Watercolor Guided Tour */
+.tour-trigger-btn {
+  margin-left: 8px;
+  background: var(--clay-wash);
+  border: 1px solid rgba(166, 79, 51, 0.34);
+  color: var(--clay);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-family: var(--serif);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.tour-trigger-btn:hover {
+  background: var(--clay);
+  color: #fbf7ed;
+}
+
+.tour-spotlight {
+  position: relative;
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px rgba(166, 79, 51, 0.52), 0 14px 36px rgba(166, 79, 51, 0.14) !important;
+  transition: box-shadow 0.25s ease;
+}
+
+.tour-nudge,
+.tour-card {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  width: min(410px, calc(100vw - 32px));
+  background: rgba(253, 250, 244, 0.96);
+  border: 1px solid rgba(166, 79, 51, 0.35);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 24px 64px rgba(45, 36, 22, 0.18);
+  backdrop-filter: blur(16px);
+}
+
+.tour-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.nudge-kicker,
+.tour-kicker {
+  display: block;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--clay);
+  margin-bottom: 4px;
+}
+
+.nudge-copy p {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.nudge-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.tour-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.tour-close {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tour-close:hover {
+  color: var(--clay);
+}
+
+.tour-title {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--pine);
+  line-height: 1.22;
+  margin-bottom: 8px;
+}
+
+.tour-body {
+  font-size: 0.86rem;
+  line-height: 1.54;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+}
+
+.tour-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.tour-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.tour-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(29, 40, 38, 0.18);
+  transition: all 0.2s ease;
+}
+
+.tour-dot.done {
+  background: var(--pine);
+}
+
+.tour-dot.active {
+  width: 18px;
+  border-radius: 999px;
+  background: var(--clay);
+}
+
+.tour-nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .print-only {
   display: none;
 }

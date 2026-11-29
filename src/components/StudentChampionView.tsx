@@ -61,7 +61,7 @@ export const StudentChampionView: React.FC<StudentChampionViewProps> = ({
 
   return (
     <div className="student-shell">
-      <section className="student-banner">
+      <section className="student-banner" data-tour="student-banner">
         <div>
           <span className="micro-label">
             {bilingual ? 'Student Champion Mode · Modo Campeón' : 'Student Champion Mode'}

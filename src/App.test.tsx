@@ -41,7 +41,7 @@ describe('OMNIS Champions — enVision Grade 5 Verified Math & Bilingual Studio'
 
   it('switches Champion tracks, toggles Bilingual EN+ES overlay, and reveals verified Teacher Answer Key', () => {
     render(<App />);
-    expect(screen.getByText(/OMNIS CHAMPIONS/i)).toBeTruthy();
+    expect(screen.getAllByText(/OMNIS CHAMPIONS/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Topic 7: Add & Subtract Fractions/i)).toBeTruthy();
     expect(screen.getAllByText(/Math Word Wall · Vocabulario/i).length).toBeGreaterThan(0);
 
@@ -79,5 +79,40 @@ describe('OMNIS Champions — enVision Grade 5 Verified Math & Bilingual Studio'
     fireEvent.click(screen.getByRole('button', { name: /OMNIS Control/i }));
     expect(screen.getByText(/Zero-Hallucination Classroom Proof/i)).toBeTruthy();
     expect(screen.getByText(/omnis_generate_envision_packet/i)).toBeTruthy();
+  });
+
+  it('walks smoothly through all 6 interactive Guided Tour steps and returns to Lesson Studio', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Take a Tour$/i }));
+    expect(screen.getByTestId('guided-tour-card')).toBeTruthy();
+    expect(screen.getByText(/Step 1 of 6/i)).toBeTruthy();
+
+    // Step 2: Trailblazers zero-stigma track
+    fireEvent.click(screen.getByRole('button', { name: /^Next$/i }));
+    expect(screen.getByText(/Step 2 of 6/i)).toBeTruthy();
+    expect(screen.getByText(/Trailblazers Mission/i)).toBeTruthy();
+
+    // Step 3: Bilingual Word Wall preview opens
+    fireEvent.click(screen.getByRole('button', { name: /^Next$/i }));
+    expect(screen.getByText(/Step 3 of 6/i)).toBeTruthy();
+
+    // Step 4: Teacher Key reveals verified answers
+    fireEvent.click(screen.getByRole('button', { name: /^Next$/i }));
+    expect(screen.getByText(/Step 4 of 6/i)).toBeTruthy();
+    expect(screen.getAllByText(/Verified Answer:/i).length).toBe(4);
+
+    // Step 5: Small-Group Plan view
+    fireEvent.click(screen.getByRole('button', { name: /^Next$/i }));
+    expect(screen.getByText(/Step 5 of 6/i)).toBeTruthy();
+    expect(screen.getByText(/60-Minute enVision Math Block/i)).toBeTruthy();
+
+    // Step 6: Student Champion Mode view
+    fireEvent.click(screen.getByRole('button', { name: /^Next$/i }));
+    expect(screen.getByText(/Step 6 of 6/i)).toBeTruthy();
+    expect(screen.getAllByText(/Student Champion Mode/i).length).toBeGreaterThan(0);
+
+    // Finish returns cleanly to Lesson Studio
+    fireEvent.click(screen.getByRole('button', { name: /Finish Tour/i }));
+    expect(screen.queryByTestId('guided-tour-card')).toBeNull();
   });
 });

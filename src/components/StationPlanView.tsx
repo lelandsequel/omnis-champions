@@ -24,7 +24,7 @@ export const StationPlanView: React.FC<StationPlanViewProps> = ({
 
   return (
     <div className="station-shell">
-      <section className="control-panel">
+      <section className="control-panel" data-tour="station-plan">
         <div className="station-header">
           <div>
             <span className="micro-label">60-Minute enVision Math Block · Small-Group Rotation</span>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ENVISION_TOPICS,
   THEMES,
@@ -17,11 +17,17 @@ interface LessonBuilderViewProps {
   eslMode: EslMode;
   theme: ThemeId;
   packet: GeneratedPacket;
+  showKey: boolean;
+  wordWallOpen: boolean;
+  onToggleKey: () => void;
+  onSetShowKey: (v: boolean) => void;
+  onToggleWordWall: () => void;
   onChangeTopic: (id: number) => void;
   onChangeTrack: (t: TrackId) => void;
   onChangeEsl: (m: EslMode) => void;
   onChangeTheme: (th: ThemeId) => void;
   onShuffleSeed: () => void;
+  onStartTour: () => void;
 }
 
 export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
@@ -30,20 +36,24 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
   eslMode,
   theme,
   packet,
+  showKey,
+  wordWallOpen,
+  onToggleKey,
+  onSetShowKey,
+  onToggleWordWall,
   onChangeTopic,
   onChangeTrack,
   onChangeEsl,
   onChangeTheme,
   onShuffleSeed,
+  onStartTour,
 }) => {
-  const [showKey, setShowKey] = useState(false);
-  const [wordWallOpen, setWordWallOpen] = useState(false);
   const topic = getTopicById(topicId);
   const trackMeta = TRACKS[track];
   const themeMeta = THEMES[theme];
 
   const handlePrint = (withKey: boolean) => {
-    setShowKey(withKey);
+    onSetShowKey(withKey);
     setTimeout(() => window.print(), 60);
   };
 
@@ -56,14 +66,17 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
           Every kid feels like a <em>champion.</em>
         </h1>
         <p className="hero-lede">
-          One shared classroom story across Grade 2–3 bridges, Grade 5 core, Grade 6–7 stretch, and bilingual ESL support—with exact math verified before you print.
+          One shared classroom story across Grade 2–3 bridges, Grade 5 core, Grade 6–7 stretch, and bilingual ESL support—with exact math verified before you print.{' '}
+          <button type="button" className="text-action" onClick={onStartTour}>
+            Take a 1-minute tour →
+          </button>
         </p>
       </section>
 
       {/* Quiet Vellum Studio Bar (Hidden on Print) */}
       <section className="vellum-bar no-print" aria-label="Lesson studio controls">
         <div className="bar-primary">
-          <div className="bar-field topic-field">
+          <div className="bar-field topic-field" data-tour="topic-select">
             <label htmlFor="topic-select" className="micro-label">
               Textbook Topic
             </label>
@@ -81,7 +94,7 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
             </select>
           </div>
 
-          <div className="bar-field">
+          <div className="bar-field" data-tour="champion-tracks">
             <span className="micro-label">Champion Track</span>
             <div className="pill-row" role="tablist" aria-label="Champion tracks">
               {(['trailblazer', 'explorer', 'pathfinder'] as TrackId[]).map((id) => {
@@ -132,7 +145,7 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
           </div>
         </div>
 
-        <div className="bar-utility">
+        <div className="bar-utility" data-tour="print-actions">
           <div className="utility-left">
             <label htmlFor="theme-select" className="inline-label">
               Story Theme:
@@ -156,7 +169,7 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
             <button
               type="button"
               className={`text-action ${showKey ? 'is-on' : ''}`}
-              onClick={() => setShowKey((prev) => !prev)}
+              onClick={onToggleKey}
             >
               {showKey ? 'Hide Teacher Key' : 'Show Teacher Key'}
             </button>
@@ -203,7 +216,7 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
 
         {/* Calm Collapsible Word Wall Strip (Expands on Click, Prints Automatically when ESL is ON) */}
         {eslMode !== 'off' && (
-          <section className="esl-drawer" aria-label="Math vocabulary and talk frames">
+          <section className="esl-drawer" data-tour="word-wall" aria-label="Math vocabulary and talk frames">
             <div className="esl-drawer-bar no-print">
               <div>
                 <strong className="drawer-title">
@@ -218,7 +231,7 @@ export const LessonBuilderView: React.FC<LessonBuilderViewProps> = ({
               <button
                 type="button"
                 className="text-action"
-                onClick={() => setWordWallOpen((o) => !o)}
+                onClick={onToggleWordWall}
               >
                 {wordWallOpen ? 'Hide Word Wall' : 'Preview Word Wall'}
               </button>
