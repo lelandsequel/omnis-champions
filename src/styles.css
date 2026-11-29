@@ -1223,6 +1223,76 @@ html, body {
   margin-bottom: 6px;
 }
 
+.tour-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.tour-voice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(244, 234, 216, 0.7);
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tour-voice-btn.on {
+  background: var(--pine-wash);
+  border-color: rgba(35, 72, 62, 0.35);
+  color: var(--pine);
+}
+
+.voice-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 10px;
+}
+
+.voice-wave i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.voice-wave.active i:nth-child(1) {
+  animation: tourWave 0.7s ease-in-out infinite;
+}
+
+.voice-wave.active i:nth-child(2) {
+  animation: tourWave 0.7s ease-in-out 0.15s infinite;
+}
+
+.voice-wave.active i:nth-child(3) {
+  animation: tourWave 0.7s ease-in-out 0.3s infinite;
+}
+
+@keyframes tourWave {
+  0%, 100% { height: 4px; }
+  50% { height: 10px; }
+}
+
+.tour-arrow-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 55;
+  overflow: visible;
+}
+
 .tour-close {
   background: transparent;
   border: 0;
