@@ -41,7 +41,7 @@ describe('OMNIS Champions — enVision Grade 5 Verified Math & Bilingual Studio'
 
   it('switches Champion tracks, toggles Bilingual EN+ES overlay, and reveals verified Teacher Answer Key', () => {
     render(<App />);
-    expect(screen.getAllByText(/OMNIS CHAMPIONS/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/FORSETI LEVEL/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Topic 7: Add & Subtract Fractions/i)).toBeTruthy();
     expect(screen.getAllByText(/Math Word Wall · Vocabulario/i).length).toBeGreaterThan(0);
 

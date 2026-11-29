@@ -113,7 +113,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
     return (
       <aside className="tour-nudge no-print" role="region" aria-label="Guided tour invitation">
         <div className="nudge-copy">
-          <span className="nudge-kicker">Welcome to OMNIS Champions</span>
+          <span className="nudge-kicker">Welcome to FORSETI LEVEL</span>
           <p>New here? Take a calm 1-minute walk through your Grade 5 studio.</p>
         </div>
         <div className="nudge-actions">

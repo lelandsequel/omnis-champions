@@ -136,8 +136,8 @@ export const App: React.FC = () => {
       <div className="app-root">
         <header className="site-nav no-print">
           <div className="brand-lockup">
-            <span className="wordmark">OMNIS CHAMPIONS</span>
-            <span className="brand-note">enVision Grade 5</span>
+            <span className="wordmark">FORSETI LEVEL</span>
+            <span className="brand-note">OMNIS Champions · enVision Grade 5</span>
           </div>
 
           <nav className="top-nav" aria-label="Primary navigation">
